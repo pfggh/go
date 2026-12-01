@@ -30,6 +30,12 @@
   }
   setTimeout(function () { show('time'); }, 8000);
 
+  // some in-app browsers do not hand over to WhatsApp: after a tap, show the number to message by hand
+  var note = document.getElementById('note');
+  bar.querySelector('a').addEventListener('click', function () {
+    setTimeout(function () { if (note) note.textContent = 'WhatsApp didn\u2019t open? Message +961 76 970 994'; }, 1500);
+  });
+
   var prices = document.getElementById('prices');
   if (prices && 'IntersectionObserver' in window) {
     var timer;
