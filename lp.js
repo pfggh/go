@@ -114,7 +114,12 @@
     return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(message + '\n\nRef: ' + code);
   }
   function track(name, data, id) {
-    try { if (window.ttq) window.ttq.track(name, data, { event_id: id }); } catch (err) { /* ignore */ }
+    try {
+      if (!window.ttq) return;
+      // the GPT pixel takes sales only (owner, 2026-12-01): taps on the GPT page go to the combined pixel only
+      var px = product === 'gpt' ? window.ttq.instance('DBV30EBC77UCDH70T290') : window.ttq;
+      px.track(name, data, { event_id: id });
+    } catch (err) { /* ignore */ }
   }
   // Any tap that opens WhatsApp. Same event id as the backend's ClickButton, so TikTok counts it once.
   function tapped() {

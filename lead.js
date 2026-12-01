@@ -1,6 +1,6 @@
 /*
  * ChatGPT page: the one WhatsApp button (#bar) slides up after a scroll, an opened question or 8 seconds, then stays.
- * lp.js makes its link and reports ClickButton. Sent from here, page only: ViewContent (prices on screen for
+ * lp.js makes its link and reports ClickButton. Sent from here, combined pixel only: ViewContent (prices on screen for
  * 2 seconds) and the custom event Engaged (when the button appears, with the reason).
  */
 (function () {
@@ -8,7 +8,8 @@
   var bar = document.getElementById('bar');
   if (!bar) return;
   function track(name, data) {
-    try { if (window.ttq) window.ttq.track(name, data); } catch (e) { /* tracking must never break the page */ }
+    // combined pixel only: the GPT pixel takes sales only (owner, 2026-12-01)
+    try { if (window.ttq) window.ttq.instance('DBV30EBC77UCDH70T290').track(name, data); } catch (e) { /* tracking must never break the page */ }
   }
   var shown = false;
   function show(reason) {
