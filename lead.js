@@ -1,0 +1,46 @@
+/*
+ * ChatGPT page: the one WhatsApp button (#bar) slides up after a scroll, an opened question or 8 seconds, then stays.
+ * lp.js makes its link and reports ClickButton. Sent from here, page only: ViewContent (prices on screen for
+ * 2 seconds) and the custom event Engaged (when the button appears, with the reason).
+ */
+(function () {
+  'use strict';
+  var bar = document.getElementById('bar');
+  if (!bar) return;
+  function track(name, data) {
+    try { if (window.ttq) window.ttq.track(name, data); } catch (e) { /* tracking must never break the page */ }
+  }
+  var shown = false;
+  function show(reason) {
+    if (shown) return;
+    shown = true;
+    bar.classList.add('on');
+    track('Engaged', { content_id: 'ai', description: reason });
+  }
+  addEventListener('scroll', function () { if (window.scrollY > 120) show('scroll'); }, { passive: true });
+  var questions = document.querySelectorAll('details');
+  for (var i = 0; i < questions.length; i++) {
+    questions[i].addEventListener('toggle', function () {
+      if (!this.open) return;
+      show('question');
+      // keep the answer above the button
+      var over = this.getBoundingClientRect().bottom + bar.offsetHeight + 12 - innerHeight;
+      if (over > 0) scrollBy({ top: over, behavior: 'smooth' });
+    });
+  }
+  setTimeout(function () { show('time'); }, 8000);
+
+  var prices = document.getElementById('prices');
+  if (prices && 'IntersectionObserver' in window) {
+    var timer;
+    var seen = new IntersectionObserver(function (e) {
+      clearTimeout(timer);
+      if (!e[0].isIntersecting) return;
+      timer = setTimeout(function () {
+        seen.disconnect();
+        track('ViewContent', { content_type: 'product', content_id: 'ai' });
+      }, 2000);
+    }, { threshold: 0.5 });
+    seen.observe(prices);
+  }
+})();

@@ -1,0 +1,44 @@
+/* ChatGPT lead page. Flat sections on one background, one WhatsApp button (.bar). */
+.lead { --bg: #fff; --ink: #0b1020; --mute: #556075; --line: #e2e6ee; --blue: #0f5fe0; --wa: #128a40; background: var(--bg); color: var(--ink); font: 500 16px/1.5 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+@media (prefers-color-scheme: dark) { .lead.auto { --bg: #0b1120; --ink: #f1f4fa; --mute: #a3adc2; --line: #26304a; --blue: #7db0ff; } }
+.lead, .lead * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+.lead .wrap { max-width: 520px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+.lead .hero { background: #0f5fe0; color: #fff; padding: 18px 0 26px; }
+.lead .logo { display: block; height: 30px; width: auto; }
+.lead h1 { margin-top: 22px; font-size: 33px; line-height: 1.14; letter-spacing: -0.018em; font-weight: 800; }
+.lead h1 span { display: block; }
+.lead .sub { margin-top: 12px; color: #e6efff; }
+.lead .sub b { display: block; font-size: 18px; font-weight: 700; color: #fff; }
+.lead section { padding: 26px 0 0; }
+.lead h2 { font-size: 20px; line-height: 1.25; letter-spacing: -0.01em; font-weight: 800; }
+.lead .pl { list-style: none; padding: 0; margin-top: 4px; }
+.lead .pl li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 62px; border-bottom: 1px solid var(--line); }
+.lead .pl span { font-weight: 700; }
+.lead .pl small { display: block; font-weight: 500; font-size: 14px; line-height: 1.35; color: var(--mute); }
+.lead .pl .kind { display: inline; margin-left: 4px; font-size: inherit; }
+.lead .pl b { font-weight: 800; font-size: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lead .faq { margin-top: 4px; }
+.lead details { border-bottom: 1px solid var(--line); }
+.lead summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; font-weight: 700; cursor: pointer; list-style: none; }
+.lead summary::-webkit-details-marker { display: none; }
+.lead summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border: solid var(--mute); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.lead details[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.lead details p { padding: 0 28px 16px 0; color: var(--mute); }
+.lead a { color: var(--blue); }
+.lead .says { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 14px; }
+.lead .says li { font-weight: 700; line-height: 1.4; }
+.lead .says small { display: block; margin-top: 1px; font-weight: 500; font-size: 14px; color: var(--mute); }
+.lead .fine { margin-top: 14px; font-size: 14px; color: var(--mute); }
+.lead footer { margin-top: 30px; padding: 20px 0 8px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.6; color: var(--mute); }
+.lead footer p + p { margin-top: 8px; }
+.lead footer a { color: inherit; }
+.lead footer nav { display: flex; gap: 18px; margin-top: 8px; }
+.lead .cta { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 480px; min-height: 56px; margin: 0 auto; padding: 0 14px; border: 0; border-radius: 14px; background: var(--wa); color: #fff; font: inherit; font-size: 17.5px; font-weight: 800; text-decoration: none; cursor: pointer; }
+.lead .cta svg { flex: none; width: 24px; height: 24px; fill: currentColor; }
+.lead .cta:active { background: #0e7335; }
+.lead .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--line); transform: translateY(105%); visibility: hidden; transition: transform 0.25s ease-out, visibility 0.25s; }
+.lead .bar.on { transform: none; visibility: visible; }
+.lead :focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
+.lead .pad { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 345px) { .lead h1 { font-size: 26px; } .lead .sub b { font-size: 16px; } .lead .wrap { padding-left: 16px; padding-right: 16px; } }
+@media (prefers-reduced-motion: reduce) { .lead .bar { transition: none; } }

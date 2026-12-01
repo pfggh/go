@@ -16,6 +16,9 @@
  * When the customer sends that message, the backend ties their phone number to the ad click, so the lead
  * and a later sale are reported to TikTok and Meta with the click id.
  *
+ * The ChatGPT page takes no orders: it has no #sheet, only <a data-wa> buttons. The ordering part below is
+ * for pages that have a #sheet (Anghami).
+ *
  * The page needs:
  *   <body data-product="gpt|anghami" data-name="ChatGPT+">
  *   <input type="radio" name="plan" data-item="ChatGPT+ (3 months, $15)" data-plan="3 months" data-short="3 months" data-value="15">
@@ -128,7 +131,9 @@
   }
 
   // ---- ordering: choose a plan -> Continue -> confirmation sheet -> payment method -> WhatsApp ----
+  (function ordering() {
   var sheet = document.getElementById('sheet');
+  if (!sheet) return; // a page without the order sheet (ChatGPT) only has WhatsApp buttons
   var send = document.getElementById('send');
   var pays = document.getElementById('pays');
   var payInputs = document.querySelectorAll('input[name="pay"]');
@@ -197,6 +202,8 @@
   document.getElementById('back').addEventListener('click', closeSheet);
   sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  })();
 
   // The bottom bar repeats the Continue button; show it only while the plan card's button is out of view
   var bar = document.getElementById('bar');
