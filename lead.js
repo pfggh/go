@@ -1,44 +1,83 @@
 /*
- * ChatGPT page: the one WhatsApp button (#bar) slides up after a scroll, an opened question or 8 seconds, then stays.
- * lp.js makes its link and reports ClickButton. Sent from here, combined pixel only: ViewContent (prices on screen for
- * 2 seconds) and the custom event Engaged (when the button appears, with the reason).
+ * ChatGPT page. The WhatsApp buttons are plain links in the page (under the hero and at the end), so they work even
+ * if no script runs. This file only adds:
+ *   - the pinned bottom button (#bar), shown while neither button in the page is on screen (one button at a time);
+ *   - after a tap, the number to message by hand, for in-app browsers that do not hand over to WhatsApp;
+ *   - combined pixel only: ViewContent (prices on screen for 2 seconds) and the custom event Engaged (first scroll,
+ *     opened question or 8 seconds on the page).
+ * lp.js adds the ref code to the links and reports ClickButton.
  */
 (function () {
   'use strict';
-  var bar = document.getElementById('bar');
-  if (!bar) return;
   function track(name, data) {
     // combined pixel only: the GPT pixel takes sales only (owner, 2026-12-01)
     try { if (window.ttq) window.ttq.instance('DBV30EBC77UCDH70T290').track(name, data); } catch (e) { /* tracking must never break the page */ }
   }
-  var shown = false;
-  function show(reason) {
-    if (shown) return;
-    shown = true;
-    bar.classList.add('on');
-    track('Engaged', { content_id: 'ai', description: reason });
-  }
-  addEventListener('scroll', function () { if (window.scrollY > 120) show('scroll'); }, { passive: true });
-  var questions = document.querySelectorAll('details');
-  for (var i = 0; i < questions.length; i++) {
-    questions[i].addEventListener('toggle', function () {
-      if (!this.open) return;
-      show('question');
-      // keep the answer above the button
-      var over = this.getBoundingClientRect().bottom + bar.offsetHeight + 12 - innerHeight;
-      if (over > 0) scrollBy({ top: over, behavior: 'smooth' });
-    });
-  }
-  setTimeout(function () { show('time'); }, 8000);
+  // each part runs on its own: a failure in one must not stop the others
+  function safely(part) { try { part(); } catch (e) { /* the plain links still work */ } }
 
-  // some in-app browsers do not hand over to WhatsApp: after a tap, show the number to message by hand
-  var note = document.getElementById('note');
-  bar.querySelector('a').addEventListener('click', function () {
-    setTimeout(function () { if (note) note.textContent = 'WhatsApp didn\u2019t open? Message +961 76 970 994'; }, 1500);
+  var bar = document.getElementById('bar');
+
+  safely(function pinnedButton() {
+    var top = document.getElementById('top');
+    var end = document.getElementById('end');
+    if (!bar || !top) return;
+    if ('IntersectionObserver' in window) {
+      var onScreen = { top: true, end: false };
+      var watch = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) onScreen[entries[i].target.id] = entries[i].isIntersecting;
+        bar.classList.toggle('on', !onScreen.top && !onScreen.end);
+      });
+      watch.observe(top);
+      if (end) watch.observe(end);
+    } else {
+      // old browsers: show it once the first button has scrolled away, hide it again near the end
+      var check = function () {
+        var past = top.getBoundingClientRect().bottom < 0;
+        var atEnd = end && end.getBoundingClientRect().top < innerHeight;
+        bar.classList.toggle('on', past && !atEnd);
+      };
+      addEventListener('scroll', check, { passive: true });
+      check();
+    }
   });
 
-  var prices = document.getElementById('prices');
-  if (prices && 'IntersectionObserver' in window) {
+  safely(function engaged() {
+    var sent = false;
+    function engage(reason) {
+      if (sent) return;
+      sent = true;
+      track('Engaged', { content_id: 'ai', description: reason });
+    }
+    addEventListener('scroll', function () { if (window.scrollY > 120) engage('scroll'); }, { passive: true });
+    var questions = document.querySelectorAll('details');
+    for (var i = 0; i < questions.length; i++) {
+      questions[i].addEventListener('toggle', function () {
+        if (!this.open) return;
+        engage('question');
+        // keep the answer above the pinned button
+        if (!bar || !bar.classList.contains('on')) return;
+        var over = this.getBoundingClientRect().bottom + bar.offsetHeight + 12 - innerHeight;
+        if (over > 0) scrollBy(0, over);
+      });
+    }
+    setTimeout(function () { engage('time'); }, 8000);
+  });
+
+  safely(function fallbackNumber() {
+    var links = document.querySelectorAll('a[data-wa]');
+    var notes = document.querySelectorAll('.note');
+    function tapped() {
+      setTimeout(function () {
+        for (var n = 0; n < notes.length; n++) notes[n].textContent = 'WhatsApp didn’t open? Message +961 76 970 994';
+      }, 1500);
+    }
+    for (var i = 0; i < links.length; i++) links[i].addEventListener('click', tapped);
+  });
+
+  safely(function pricesSeen() {
+    var prices = document.getElementById('prices');
+    if (!prices || !('IntersectionObserver' in window)) return;
     var timer;
     var seen = new IntersectionObserver(function (e) {
       clearTimeout(timer);
@@ -49,5 +88,5 @@
       }, 2000);
     }, { threshold: 0.5 });
     seen.observe(prices);
-  }
+  });
 })();

@@ -43,7 +43,8 @@
   // short content id for pixel reports
   var PIXEL_ID = { gpt: 'ai', anghami: 'music' }[product] || 'plan';
 
-  var query = new URLSearchParams(location.search);
+  var query;
+  try { query = new URLSearchParams(location.search); } catch (e) { query = { get: function () { return null; } }; } // very old webview: no ad click id, the page still works
   var storeKey = 'teshrij_ref_' + product;
 
   function load() {
@@ -53,10 +54,15 @@
     try { localStorage.setItem(storeKey, JSON.stringify(v)); } catch (e) { /* private mode: the code lives for this page view */ }
   }
   function newCode() {
-    var bytes = new Uint8Array(6);
-    crypto.getRandomValues(bytes);
     var out = letter;
-    for (var i = 0; i < bytes.length; i++) out += ALPHABET[bytes[i] % ALPHABET.length];
+    try {
+      var bytes = new Uint8Array(6);
+      crypto.getRandomValues(bytes);
+      for (var i = 0; i < bytes.length; i++) out += ALPHABET[bytes[i] % ALPHABET.length];
+    } catch (e) { // no crypto in this webview: a plain random code still links the chat to the click
+      out = letter;
+      for (var k = 0; k < 6; k++) out += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+    }
     return out;
   }
   function cookie(name) {
