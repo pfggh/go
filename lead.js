@@ -1,78 +1,84 @@
 /*
- * ChatGPT page. The WhatsApp buttons are plain links in the page (under the hero and at the end), so they work even
- * if no script runs. This file only adds:
- *   - the pinned bottom button (#bar), shown while neither button in the page is on screen (one button at a time);
- *   - after a tap, the number to message by hand, for in-app browsers that do not hand over to WhatsApp;
- *   - combined pixel only: ViewContent (prices on screen for 2 seconds) and the custom event Engaged (first scroll,
- *     opened question or 8 seconds on the page).
- * lp.js adds the ref code to the links and reports ClickButton.
+ * ChatGPT page: the one WhatsApp button (#bar) slides up after a scroll, an opened question or 4 seconds, then stays.
+ * The 4 seconds are a CSS animation in lead.css, so the button appears even if this file never loads; the link itself
+ * is plain HTML with the message in it. This file adds: the earlier appearance on a scroll or an opened question,
+ * keeping the button inside the visible part of the screen, the number to message by hand after a tap, and, for the
+ * combined pixel only, ViewContent (prices on screen for 2 seconds) and the custom event Engaged (when the button
+ * appears, with the reason). lp.js adds the ref code to the link and reports ClickButton.
  */
 (function () {
   'use strict';
+  var WAIT = 4000; // same as the animation delay in lead.css
+  var bar = document.getElementById('bar');
+  if (!bar) return;
   function track(name, data) {
     // combined pixel only: the GPT pixel takes sales only (owner, 2026-12-01)
     try { if (window.ttq) window.ttq.instance('DBV30EBC77UCDH70T290').track(name, data); } catch (e) { /* tracking must never break the page */ }
   }
   // each part runs on its own: a failure in one must not stop the others
-  function safely(part) { try { part(); } catch (e) { /* the plain links still work */ } }
+  function safely(part) { try { part(); } catch (e) { /* the button still appears after 4 seconds */ } }
 
-  var bar = document.getElementById('bar');
+  var shown = false;
+  function show(reason) {
+    if (shown) return;
+    shown = true;
+    bar.className += ' on';
+    track('Engaged', { content_id: 'ai', description: reason });
+  }
 
-  safely(function pinnedButton() {
-    var top = document.getElementById('top');
-    var end = document.getElementById('end');
-    if (!bar || !top) return;
-    if ('IntersectionObserver' in window) {
-      var onScreen = { top: true, end: false };
-      var watch = new IntersectionObserver(function (entries) {
-        for (var i = 0; i < entries.length; i++) onScreen[entries[i].target.id] = entries[i].isIntersecting;
-        bar.classList.toggle('on', !onScreen.top && !onScreen.end);
-      });
-      watch.observe(top);
-      if (end) watch.observe(end);
-    } else {
-      // old browsers: show it once the first button has scrolled away, hide it again near the end
-      var check = function () {
-        var past = top.getBoundingClientRect().bottom < 0;
-        var atEnd = end && end.getBoundingClientRect().top < innerHeight;
-        bar.classList.toggle('on', past && !atEnd);
-      };
-      addEventListener('scroll', check, { passive: true });
-      check();
+  safely(function onScroll() {
+    function check() {
+      var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      if (y > 120) show('scroll');
     }
+    window.addEventListener('scroll', check, false);
+    document.addEventListener('touchmove', check, false); // some in-app browsers send scroll late
   });
 
-  safely(function engaged() {
-    var sent = false;
-    function engage(reason) {
-      if (sent) return;
-      sent = true;
-      track('Engaged', { content_id: 'ai', description: reason });
-    }
-    addEventListener('scroll', function () { if (window.scrollY > 120) engage('scroll'); }, { passive: true });
+  safely(function onQuestion() {
     var questions = document.querySelectorAll('details');
-    for (var i = 0; i < questions.length; i++) {
-      questions[i].addEventListener('toggle', function () {
-        if (!this.open) return;
-        engage('question');
-        // keep the answer above the pinned button
-        if (!bar || !bar.classList.contains('on')) return;
-        var over = this.getBoundingClientRect().bottom + bar.offsetHeight + 12 - innerHeight;
-        if (over > 0) scrollBy(0, over);
-      });
+    function opened(q) {
+      if (!q.open) { q.wasOpen = false; return; }
+      if (q.wasOpen) return; // already handled
+      q.wasOpen = true;
+      show('question');
+      // keep the answer above the button
+      var over = q.getBoundingClientRect().bottom + bar.offsetHeight + 12 - window.innerHeight;
+      if (over > 0) window.scrollBy(0, over);
     }
-    setTimeout(function () { engage('time'); }, 8000);
+    for (var i = 0; i < questions.length; i++) {
+      (function (q) {
+        q.addEventListener('toggle', function () { opened(q); });
+        // browsers without the toggle event
+        q.addEventListener('click', function () { setTimeout(function () { opened(q); }, 0); });
+      })(questions[i]);
+    }
   });
 
-  safely(function fallbackNumber() {
-    var links = document.querySelectorAll('a[data-wa]');
-    var notes = document.querySelectorAll('.note');
-    function tapped() {
-      setTimeout(function () {
-        for (var n = 0; n < notes.length; n++) notes[n].textContent = 'WhatsApp didn’t open? Message +961 76 970 994';
-      }, 1500);
+  safely(function onTime() { setTimeout(function () { show('time'); }, WAIT); });
+
+  // Keep the button inside the part of the screen that is really visible (keyboards, in-app browser bars)
+  safely(function stayVisible() {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    function fit() {
+      var gap = 0;
+      if (Math.abs(vv.scale - 1) < 0.01) gap = Math.round(window.innerHeight - vv.height - vv.offsetTop);
+      bar.style.bottom = gap > 0 ? gap + 'px' : '';
     }
-    for (var i = 0; i < links.length; i++) links[i].addEventListener('click', tapped);
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    fit();
+  });
+
+  // some in-app browsers do not hand over to WhatsApp: after a tap, show the number to message by hand
+  safely(function fallbackNumber() {
+    var note = document.getElementById('note');
+    var link = bar.querySelector('a');
+    if (!note || !link) return;
+    link.addEventListener('click', function () {
+      setTimeout(function () { note.textContent = 'WhatsApp didn’t open? Message +961 76 970 994'; }, 1500);
+    });
   });
 
   safely(function pricesSeen() {

@@ -1,5 +1,5 @@
-/* ChatGPT lead page. Flat sections on one background. One WhatsApp button on screen at a time: in the page under the
-   hero (.act) and at the end, or pinned to the bottom (.bar) while neither of those is on screen. */
+/* ChatGPT lead page. Flat sections on one background, one WhatsApp button (.bar): it slides up after a scroll, an opened
+   question (lead.js adds .on) or 4 seconds (the animation below, which runs even if no script loads). */
 @font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/plus-jakarta-sans-latin.woff2") format("woff2"); font-weight: 500 800; font-style: normal; font-display: swap; }
 .lead { --bg: #fff; --ink: #0b1020; --mute: #556075; --line: #e2e6ee; --blue: #0f5fe0; --wa: #0f7a38; background: var(--bg); color: var(--ink); font: 500 16px/1.5 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
 @media (prefers-color-scheme: dark) { .lead.auto { --bg: #0b1120; --ink: #f1f4fa; --mute: #a3adc2; --line: #26304a; --blue: #7db0ff; } }
@@ -43,12 +43,12 @@
 .lead .cta { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 480px; min-height: 56px; margin: 0 auto; padding: 0 14px; border: 0; border-radius: 14px; background: var(--wa); color: #fff; font: inherit; font-size: 17.5px; font-weight: 800; text-decoration: none; cursor: pointer; }
 .lead .cta svg { flex: none; width: 24px; height: 24px; fill: currentColor; }
 .lead .cta:active { background: #0b6630; }
-.lead .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--line); transform: translateY(105%); visibility: hidden; transition: transform 0.25s ease-out, visibility 0.25s; }
-.lead .bar.on { transform: none; visibility: visible; }
+.lead .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--line); transform: translateY(105%); visibility: hidden; transition: transform 0.25s ease-out, visibility 0.25s; -webkit-animation: barin 0.25s ease-out 4s forwards; animation: barin 0.25s ease-out 4s forwards; }
+.lead .bar.on { transform: none; visibility: visible; -webkit-animation: none; animation: none; }
+@-webkit-keyframes barin { to { -webkit-transform: none; transform: none; visibility: visible; } }
+@keyframes barin { to { transform: none; visibility: visible; } }
 .lead .note { margin-top: 6px; text-align: center; font-size: 14px; line-height: 1.4; color: var(--mute); }
 .lead :focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
-.lead .act { padding-top: 20px; }
-.lead .act.end { padding-top: 30px; }
-.lead .pad { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+.lead .pad { padding-bottom: calc(122px + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 345px) { .lead h1 { font-size: 26px; } .lead .why { font-size: 15px; } .lead .wrap { padding-left: 16px; padding-right: 16px; } }
-@media (prefers-reduced-motion: reduce) { .lead .bar { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lead .bar { transition: none; -webkit-animation-duration: 0.01s; animation-duration: 0.01s; } }
