@@ -11,7 +11,7 @@
  *
  * Every visitor gets a short ref code (G... on the ChatGPT page, A... on the Anghami page). The code is
  *   1. sent to the backend (lp_click) together with the ad click id from the URL (?ttclid=... from
- *      TikTok, ?fbclid=... from Meta), and
+ *      TikTok, ?fbclid=... from Meta, ?gclid=... / ?gbraid=... / ?wbraid=... from Google), and
  *   2. added to the prefilled WhatsApp message as "Ref: <code>".
  * When the customer sends that message, the backend ties their phone number to the ad click, so the lead
  * and a later sale are reported to TikTok and Meta with the click id.
@@ -35,7 +35,7 @@
   var LETTER = { gpt: 'G', anghami: 'A' };
   var ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // no 0, 1, I, O
   var KEEP_DAYS = 7; // a returning visitor keeps their code this long, unless they arrive from a new ad click
-  var KEPT_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ad_id', 'adset_id', 'campaign_id'];
+  var KEPT_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ad_id', 'adset_id', 'campaign_id', 'gad_source', 'gad_campaignid'];
 
   var product = document.body.getAttribute('data-product');
   var letter = LETTER[product];
@@ -73,12 +73,17 @@
   // The visitor's code: reuse the stored one, except when it is old or this is a different ad click
   var urlClick = query.get('ttclid');
   var urlFb = query.get('fbclid'); // Meta's click id, case sensitive: kept exactly as it arrived
+  // Google's click id: gclid, or gbraid / wbraid (iPhones); case sensitive, kept exactly as they arrived
+  var urlG = query.get('gclid'), urlGb = query.get('gbraid'), urlWb = query.get('wbraid');
+  var urlGoogle = urlG || urlGb || urlWb;
   var saved = load();
   var fresh = saved && saved.code && Date.now() - saved.t < KEEP_DAYS * 864e5;
-  if (!fresh || (urlClick && urlClick !== saved.ttclid) || (urlFb && urlFb !== saved.fbclid)) {
+  if (!fresh || (urlClick && urlClick !== saved.ttclid) || (urlFb && urlFb !== saved.fbclid) ||
+      (urlGoogle && urlGoogle !== (saved.gclid || saved.gbraid || saved.wbraid))) {
     saved = {
       code: newCode(), ttclid: urlClick || null, t: Date.now(),
-      fbclid: urlFb || null, fbc: urlFb ? 'fb.1.' + Date.now() + '.' + urlFb : null // Meta's click id format
+      fbclid: urlFb || null, fbc: urlFb ? 'fb.1.' + Date.now() + '.' + urlFb : null, // Meta's click id format
+      gclid: urlG || null, gbraid: urlGb || null, wbraid: urlWb || null
     };
     save(saved);
   }
@@ -105,6 +110,9 @@
       ttp: cookie('_ttp'), // set by the TikTok pixel
       fbc: saved.fbc || cookie('_fbc'),
       fbp: cookie('_fbp'), // set by the Meta pixel
+      gclid: saved.gclid || undefined,
+      gbraid: saved.gbraid || undefined,
+      wbraid: saved.wbraid || undefined,
       url: location.href.slice(0, 1000),
       referrer: document.referrer.slice(0, 1000),
       params: params
