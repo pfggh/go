@@ -1,14 +1,13 @@
 /*
- * ChatGPT page: the one WhatsApp button (#bar) slides up after a scroll, an opened question or 4 seconds, then stays.
- * The 4 seconds are a CSS animation in lead.css, so the button appears even if this file never loads; the link itself
- * is plain HTML with the message in it. This file adds: the earlier appearance on a scroll or an opened question,
+ * ChatGPT page: the one WhatsApp button (#bar) is visible from the start (lead.css, owner 2026-12-10); the link itself
+ * is plain HTML with the message in it. This file adds: the Engaged signal (first scroll, opened question or 4 seconds),
  * keeping the button inside the visible part of the screen, the number to message by hand after a tap, and, for the
  * combined pixel only, ViewContent (prices on screen for 2 seconds) and the custom event Engaged (when the button
  * appears, with the reason). lp.js adds the ref code to the link and reports ClickButton.
  */
 (function () {
   'use strict';
-  var WAIT = 4000; // same as the animation delay in lead.css
+  var WAIT = 4000; // Engaged after 4 seconds on the page (the button itself no longer waits)
   var bar = document.getElementById('bar');
   if (!bar) return;
   function track(name, data) {
@@ -16,7 +15,7 @@
     try { if (window.ttq) window.ttq.instance('DBV30EBC77UCDH70T290').track(name, data); } catch (e) { /* tracking must never break the page */ }
   }
   // each part runs on its own: a failure in one must not stop the others
-  function safely(part) { try { part(); } catch (e) { /* the button still appears after 4 seconds */ } }
+  function safely(part) { try { part(); } catch (e) { /* the button is always visible */ } }
 
   var shown = false;
   function show(reason) {
