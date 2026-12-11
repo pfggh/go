@@ -32,7 +32,7 @@
   var ENDPOINT = 'https://kfgswynickhywzhneltu.supabase.co/functions/v1/lp_click';
   var WHATSAPP = '96176970994';
   var META_PIXEL = '1629320494505137';
-  var LETTER = { gpt: 'G', anghami: 'A' };
+  var LETTER = { gpt: 'G', anghami: 'A', services: 'S' };
   var ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // no 0, 1, I, O
   var KEEP_DAYS = 7; // a returning visitor keeps their code this long, unless they arrive from a new ad click
   var KEPT_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ad_id', 'adset_id', 'campaign_id', 'gad_source', 'gad_campaignid'];
@@ -41,7 +41,7 @@
   var letter = LETTER[product];
   if (!letter) return;
   // short content id for pixel reports
-  var PIXEL_ID = { gpt: 'ai', anghami: 'music' }[product] || 'plan';
+  var PIXEL_ID = { gpt: 'ai', anghami: 'music', services: 'services' }[product] || 'plan';
 
   var query;
   try { query = new URLSearchParams(location.search); } catch (e) { query = { get: function () { return null; } }; } // very old webview: no ad click id, the page still works
@@ -141,6 +141,9 @@
     track('ClickButton', { content_type: 'product', content_id: PIXEL_ID + '_whatsapp_button' }, 'click_' + code);
     fb('track', 'Contact', { content_name: PIXEL_ID + ' WhatsApp button' }, { eventID: 'click_' + code });
   }
+
+  // the services page changes its button's message after load: it builds the link (with the ref code) here
+  window.teshrijWa = waLink;
 
   // ---- the small "Message us" escape: <a data-wa="message"> ----
   var asks = document.querySelectorAll('a[data-wa]');

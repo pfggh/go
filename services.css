@@ -1,0 +1,82 @@
+/* Services page, standalone. The page reads like a WhatsApp chat list: each service is a chat row with a green
+   WhatsApp button; a tap opens a confirmation sheet, and only its green button opens WhatsApp.
+   Tokens: Teshrij blue header, white rows, neutral grey behind the customer messages, green for actions.
+   WhatsApp glyph = official one (Simple Icons 16.40.0, from Meta's brand resources), white, unmodified. */
+@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/plus-jakarta-sans-latin.woff2") format("woff2"); font-weight: 500 800; font-display: swap; }
+.svcpage {
+  --bg: #fff; --ink: #14181f; --mute: #5b6472; --line: #e7e9ee; --blue: #0f5fe0; --avatar: #e9f0fe; --avink: #0f5fe0;
+  --green: #0f7a38; --green-soft: #e3f3e8; --chat: #f1f3f6; --bubble: #fff; --bubink: #14181f; --time: #5b6472;
+}
+@media (prefers-color-scheme: dark) { .svcpage {
+  --bg: #0e1218; --ink: #eef1f5; --mute: #9aa3b2; --line: #232a35; --avatar: #17253f; --avink: #8db6ff;
+  --green-soft: #12301f; --chat: #141b26; --bubble: #222b39; --bubink: #eef1f5; --time: #9aa3b2;
+} }
+.svcpage, .svcpage * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+.svcpage { background: var(--bg); color: var(--ink); font: 500 16px/1.5 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+.svcpage .wrap { max-width: 520px; margin: 0 auto; padding: 0 18px; }
+
+/* header */
+.svcpage .hero { background: var(--blue); color: #fff; padding: 14px 0 18px; }
+.svcpage .brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.svcpage .logo { display: block; height: 26px; width: auto; }
+.svcpage .brand span { font-size: 13px; font-weight: 700; opacity: .9; }
+.svcpage h1 { margin-top: 14px; font-size: 28px; line-height: 1.1; letter-spacing: -.02em; font-weight: 800; }
+.svcpage .hero p { margin-top: 4px; font-size: 15.5px; line-height: 1.4; font-weight: 600; opacity: .92; }
+
+/* customer messages: one readable bubble at a time; swipe for more, or it moves on every 4 seconds */
+.svcpage .said { background: var(--chat); padding: 12px 0 calc(10px + var(--peek, 0px)); } /* --peek: set by the page so a row is always cut by the screen edge */
+.svcpage .reel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; margin: 0 auto; padding: 0; max-width: 520px; scrollbar-width: none; }
+.svcpage .reel::-webkit-scrollbar { display: none; }
+.svcpage .reel li { flex: 0 0 100%; scroll-snap-align: start; padding: 0 18px 0 25px; }
+.svcpage .reel li span { position: relative; display: inline-block; max-width: 100%; padding: 7px 10px 6px 11px; border-radius: 0 10px 10px 10px; background: var(--bubble); color: var(--bubink); font-size: 16px; line-height: 1.38; box-shadow: 0 1px .5px rgba(11, 20, 26, .13); }
+.svcpage .reel li span::before { content: ""; position: absolute; top: 0; left: -8px; border-style: solid; border-width: 0 9px 10px 0; border-color: transparent var(--bubble) transparent transparent; }
+.svcpage .reel time { display: block; margin-top: 1px; text-align: right; font-size: 11.5px; color: var(--time); }
+.svcpage .reel:focus-visible { outline: 3px solid #ffb400; outline-offset: -3px; }
+.svcpage .said p { margin-top: 8px; font-size: 12.5px; color: var(--time); }
+
+/* the chat list */
+.svcpage .chats { list-style: none; padding: 0; margin: 6px -18px 0; }
+.svcpage .chatrow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 8px 18px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.svcpage .chatrow:active { background: var(--line); }
+.svcpage .av { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--avatar); }
+.svcpage .av svg { width: 22px; height: 22px; fill: none; stroke: var(--avink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.svcpage .tx { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 4px 0; }
+.svcpage .chats li + li .tx { box-shadow: 0 -1px 0 var(--line); } /* divider starts after the avatar, like a chat list */
+.svcpage .tx b { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.svcpage .tx small { font-size: 14px; line-height: 1.35; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.svcpage .go { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--green); }
+.svcpage .go svg { width: 22px; height: 22px; fill: #fff; }
+
+.svcpage .trust { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--green-soft); font-size: 14.5px; line-height: 1.45; }
+
+/* below the list */
+.svcpage .how { padding-top: 26px; }
+.svcpage .how h2 { font-size: 19px; font-weight: 800; }
+.svcpage .how ol { margin-top: 8px; padding-left: 22px; display: grid; gap: 6px; color: var(--mute); }
+.svcpage footer { margin-top: 26px; padding: 14px 0 calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); font-size: 13px; line-height: 1.6; color: var(--mute); }
+.svcpage footer p + p { margin-top: 8px; }
+.svcpage footer b { color: var(--ink); }
+.svcpage footer a { color: inherit; }
+.svcpage footer nav { display: flex; gap: 22px; }
+.svcpage footer nav a { display: inline-block; padding: 11px 0; }
+
+/* confirmation sheet */
+.svcpage .scrim { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; background: rgba(8, 12, 20, 0); transition: background .2s; }
+.svcpage .scrim.on { background: rgba(8, 12, 20, .45); }
+.svcpage .scrim[hidden] { display: none; }
+.svcpage .sheet { width: 100%; max-width: 520px; padding: 22px 20px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 22px 22px 0 0; background: var(--bg); text-align: center; transform: translateY(100%); transition: transform .22s ease-out; }
+.svcpage .scrim.on .sheet { transform: none; }
+.svcpage .sheet .av { margin: 0 auto; width: 56px; height: 56px; }
+.svcpage .sheet .av svg { width: 26px; height: 26px; }
+.svcpage .sheet h2 { margin-top: 10px; font-size: 24px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
+.svcpage .what { margin-top: 4px; color: var(--mute); }
+.svcpage .facts { list-style: none; padding: 0; margin: 16px 0 18px; display: grid; gap: 8px; text-align: left; }
+.svcpage .facts li { display: flex; gap: 10px; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.svcpage .facts li::before { content: ""; flex: none; width: 6px; height: 11px; margin: 3px 4px 0 6px; border: solid var(--green); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.svcpage .cta { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; border-radius: 28px; background: var(--green); color: #fff; font-size: 17px; font-weight: 800; text-decoration: none; }
+.svcpage .cta svg { flex: none; width: 23px; height: 23px; fill: currentColor; }
+.svcpage .cta:active { background: #0b6630; }
+.svcpage .back { display: block; width: 100%; min-height: 48px; margin-top: 4px; border: 0; background: none; color: var(--mute); font: inherit; font-weight: 700; cursor: pointer; }
+.svcpage :focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .svcpage .scrim, .svcpage .sheet { transition: none; } }
+@media (max-width: 340px) { .svcpage h1 { font-size: 24px; } .svcpage .tx small { font-size: 13px; } }
