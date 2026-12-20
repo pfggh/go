@@ -1,0 +1,80 @@
+/* Teshrij start page. One goal: a WhatsApp chat. The visitor picks a category, a sheet confirms, its green
+   button opens WhatsApp. Flat sections, one WhatsApp button on screen at a time. */
+@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/plus-jakarta-sans-latin.woff2") format("woff2"); font-weight: 500 800; font-display: swap; }
+.apps {
+  --bg: #fff; --ink: #14181f; --mute: #5b6472; --line: #e4e7ed; --blue: #0f5fe0; --soft: #eef4ff; --softink: #0f5fe0;
+  --green: #0f7a38; --chat: #f1f3f6; --bubble: #fff;
+}
+@media (prefers-color-scheme: dark) { .apps {
+  --bg: #0e1218; --ink: #eef1f5; --mute: #9aa3b2; --line: #263041; --soft: #162339; --softink: #8db6ff;
+  --chat: #141b26; --bubble: #222b39;
+} }
+.apps, .apps * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+.apps { background: var(--bg); color: var(--ink); font: 500 16px/1.5 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+.apps .wrap { max-width: 520px; margin: 0 auto; padding: 0 18px; }
+.apps ul, .apps ol { list-style: none; padding: 0; }
+.apps a { color: inherit; }
+
+/* header */
+.apps .hero { background: var(--blue); color: #fff; padding: 14px 0 22px; }
+.apps .brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.apps .logo { display: block; height: 26px; width: auto; }
+.apps .brand span { font-size: 13px; font-weight: 700; opacity: .9; }
+.apps h1 { margin-top: 18px; font-size: 27px; line-height: 1.15; letter-spacing: -.02em; font-weight: 800; text-wrap: balance; }
+.apps .hero p { margin-top: 8px; font-size: 15px; line-height: 1.45; opacity: .92; }
+
+/* the choice */
+.apps .ask { margin-top: 20px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.apps .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.apps .card { display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; min-height: 132px; padding: 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--bg); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, transform .1s; }
+.apps .card:active { transform: scale(.98); border-color: var(--blue); }
+.apps .card:focus-visible, .apps .other:focus-visible, .apps .cta:focus-visible, .apps .back:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.apps .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--soft); color: var(--softink); flex: none; }
+.apps .ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.apps .card b { margin-top: 12px; font-size: 16.5px; font-weight: 700; line-height: 1.25; }
+.apps .card small { margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: var(--mute); }
+.apps .other { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; margin-top: 10px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--bg); color: inherit; font: inherit; font-weight: 700; font-size: 15.5px; cursor: pointer; }
+.apps .other span { color: var(--mute); font-size: 18px; }
+.apps .other:active { border-color: var(--blue); }
+
+/* three facts */
+.apps .facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 22px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.apps .facts li { padding: 0 8px; font-size: 12.5px; line-height: 1.35; color: var(--mute); text-align: center; }
+.apps .facts li + li { border-left: 1px solid var(--line); }
+.apps .facts b { display: block; font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+
+/* how it works */
+.apps .how, .apps .said { margin-top: 26px; }
+.apps .how h2, .apps .said h2 { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.apps .how ol { counter-reset: step; margin-top: 10px; }
+.apps .how li { counter-increment: step; display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; font-size: 15.5px; line-height: 1.45; }
+.apps .how li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--soft); color: var(--softink); font-size: 13.5px; font-weight: 800; flex: none; }
+
+/* customer messages, shown like received chat messages */
+.apps .said ul { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--chat); }
+.apps .said li { max-width: 92%; padding: 8px 12px 6px; border-radius: 4px 14px 14px 14px; background: var(--bubble); font-size: 15px; line-height: 1.4; }
+.apps .said time { display: block; margin-top: 2px; font-size: 11.5px; color: var(--mute); text-align: right; }
+.apps .note { margin-top: 8px; font-size: 12.5px; color: var(--mute); }
+
+/* footer */
+.apps footer { margin-top: 28px; padding: 18px 0 calc(28px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--mute); }
+.apps footer p + p { margin-top: 6px; }
+.apps footer b { color: var(--ink); }
+.apps footer nav { display: flex; gap: 18px; margin: 12px 0; }
+.apps footer nav a { padding: 4px 0; }
+
+/* confirmation sheet */
+.apps .scrim { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; background: rgba(8, 12, 20, 0); transition: background .2s; }
+.apps .scrim[hidden] { display: none; }
+.apps .scrim.on { background: rgba(8, 12, 20, .55); }
+.apps .sheet { width: 100%; max-width: 520px; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--bg); transform: translateY(100%); transition: transform .2s ease-out; }
+.apps .scrim.on .sheet { transform: none; }
+.apps .sheet h2 { margin-top: 12px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.apps .what { margin-top: 6px; font-size: 15.5px; line-height: 1.45; color: var(--mute); }
+.apps .cta { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; margin-top: 18px; border-radius: 16px; background: var(--green); color: #fff; font-size: 17px; font-weight: 800; text-decoration: none; }
+.apps .cta svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+.apps .cta:active { filter: brightness(.92); }
+.apps .back { display: block; width: 100%; min-height: 48px; margin-top: 6px; border: 0; background: none; color: var(--mute); font: inherit; font-weight: 700; cursor: pointer; }
+
+@media (max-width: 340px) { .apps h1 { font-size: 23px; } .apps .card { min-height: 124px; padding: 12px; } .apps .facts b { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .apps .sheet, .apps .scrim, .apps .card { transition: none; } }
